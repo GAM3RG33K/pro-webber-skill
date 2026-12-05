@@ -149,12 +149,7 @@ def classify_tools(tools: list[dict]) -> dict:
         if "<<'EOF'" in command or "<<EOF" in command or "node -e" in command
     ]
     return {
-        "used_crawl4ai": (
-            ("crawl.py" in blob)
-            or bool(re.search(r"\bcrwl\b", blob))
-            or ("from crawl4ai" in blob)
-            or ("import crawl4ai" in blob)
-        ),
+        "used_crawl4ai": ("crawl.py" in blob) or bool(re.search(r"\bcrwl\s+(?!-)", blob)),
         "used_browse": bool(re.search(r"\bbrowse\b", blob)),
         "used_curl": "curl" in blob,
         "used_webfetch": any(n in {"webfetch", "web_fetch"} for n in names),

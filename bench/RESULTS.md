@@ -29,7 +29,7 @@ output file are in `bench/runs/` (gitignored).
 | Agent | Condition | Passed | Facts | Structure | Time (s) | Tool calls | Browser scripts | Bespoke cmds | Tokens | Cost (USD) | Read skill | Crawl4AI | Browse |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | claude | with | 5/5 | 10/10 | 5/5 | 105.17 | 21 | 0 | 1 | 1,053,867 | 0.7083 | 5/5 | 3/5 | 3/5 |
-| claude | without | 5/5 | 10/10 | 5/5 | 78.29 | 24 | 10 | 2 | 933,223 | 0.4079 | 0/5 | 1/5 | 1/5 |
+| claude | without | 5/5 | 10/10 | 5/5 | 78.29 | 24 | 10 | 2 | 933,223 | 0.4079 | 0/5 | 0/5 | 1/5 |
 | pi | with | 5/5 | 10/10 | 5/5 | 230.67 | 31 | 0 | 1 | 859,821 | 0.0 | 5/5 | 3/5 | 5/5 |
 | pi | without | 5/5 | 10/10 | 5/5 | 203.92 | 32 | 13 | 9 | 396,658 | 0.0 | 0/5 | 0/5 | 0/5 |
 
