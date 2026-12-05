@@ -101,6 +101,12 @@ references/
   crawl4ai.md                 # Python API, crwl, config, MCP, limits
   browse.md                   # CLI commands, sessions, catalog, local vs remote
   troubleshooting.md          # error -> cause -> fix matrix
+bench/
+  site/server.py              # deterministic local site with JS, clicks, search
+  tasks.json                  # five fixed tasks + expected facts
+  run.py                      # with-skill / without-skill runner for pi and claude
+  score.py                    # deterministic scoring + CSV/Markdown report
+  README.md                   # methodology, rubric, how to read results
 ```
 
 ## Quick start after install
@@ -122,6 +128,52 @@ browse open https://example.com --local --session work
 browse snapshot --session work
 browse stop --session work
 ```
+
+## Prove it works
+
+The repo includes a deterministic A/B benchmark. It runs the same five web
+tasks twice — once with `SKILL.md` loaded, once without — and scores the
+produced files rather than the agent's claims.
+
+```sh
+bash scripts/verify.sh
+python3 bench/run.py       # pi + claude, with + without, 5 tasks
+python3 bench/score.py     # writes bench/runs/results.md
+```
+
+Tasks cover static extraction, JavaScript rendering, click-to-reveal,
+multi-page docs, and a search form. Every expected fact is fixed in
+`bench/tasks.json`, and `bench/runs/` keeps the raw agent logs, tool calls,
+token counts, timings, costs, and output files for each run. See
+[`bench/README.md`](bench/README.md) for the rubric and the honest caveats.
+
+### Test one task by hand
+
+With the skill (the agent is told to read it):
+
+```sh
+pi -p "Read ~/.agents/skills/pro-webber-skill/SKILL.md and follow it. \
+Extract http://localhost:8791/dynamic as Markdown to dynamic.md. \
+The article is rendered by JavaScript; do not accept 'Loading...'." --approve
+
+claude -p "Read ~/.agents/skills/pro-webber-skill/SKILL.md and follow it. \
+Extract http://localhost:8791/dynamic as Markdown to dynamic.md. \
+The article is rendered by JavaScript; do not accept 'Loading...'." \
+  --permission-mode bypassPermissions
+```
+
+Without the skill:
+
+```sh
+pi --no-skills -p "Extract http://localhost:8791/dynamic as Markdown to dynamic.md."
+
+claude --disable-slash-commands -p "Extract http://localhost:8791/dynamic as Markdown to dynamic.md." \
+  --permission-mode bypassPermissions
+```
+
+Start the benchmark site first with
+`python3 bench/site/server.py --port 8791` (or let `bench/run.py` start it).
+The expected token is `BETA-9034`; a plain fetch sees `Loading...`.
 
 ## Design rules
 
@@ -145,6 +197,7 @@ No API keys are needed for the local Crawl4AI library or local browse mode. Brow
 
 ## Version history
 
+- **v1.0.1** — `crawl.py` waits for late JS rendering; added the deterministic with/without-skill A/B benchmark.
 - **v1.0.0** — Initial release: setup, verify, upgrade, crawl script, routing rules, references, troubleshooting.
 
 ## License

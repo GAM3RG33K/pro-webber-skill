@@ -100,6 +100,7 @@ Useful `CrawlerRunConfig` fields:
 | `cache_mode` | `ENABLED`, `BYPASS`, `READ_ONLY`, `WRITE_ONLY` |
 | `page_timeout` | Milliseconds before navigation fails |
 | `wait_for` | CSS selector or JS condition before extraction |
+| `delay_before_return_html` | Seconds to wait after load (catches `setTimeout` rendering) |
 | `js_code` | JavaScript to run after load (scroll, click, expand) |
 | `scan_full_page` | Scroll the page to trigger lazy content |
 | `screenshot` | Capture a screenshot |
@@ -116,7 +117,10 @@ Useful `CrawlerRunConfig` fields:
 ```
 
 `crwl` is convenient for one-offs; `scripts/crawl.py` is the stable interface
-for agents because it writes files and returns clear exit codes.
+for agents because it writes files and returns clear exit codes. It waits for
+`networkidle` plus 1.2 s before extracting, which covers common `setTimeout`
+and XHR rendering. Use `--wait-for <selector>` when a specific element marks
+readiness, and `--fit` to drop navigation/footer boilerplate.
 
 ## Cache
 

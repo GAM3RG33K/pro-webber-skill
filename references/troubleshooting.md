@@ -23,12 +23,13 @@ Run `bash scripts/verify.sh` first; it checks both tools and does a live crawl.
 | `Executable doesn't exist ... chromium` | `crawl4ai-setup` skipped or interrupted | `~/.pro-webber/venv/bin/crawl4ai-setup` |
 | `Host system is missing dependencies` (Linux) | OS libs absent | `~/.pro-webber/venv/bin/python -m playwright install --with-deps chromium` (sudo may be needed) |
 | First crawl hangs | Browser download or page timeout | Re-run setup; raise `--timeout`; check network |
-| Empty Markdown | JS-rendered page or wrong selector | Add `--wait-for "main"`; try `--fit`; or use browse first |
+| Empty Markdown | JS-rendered page or wrong selector | `crawl.py` waits 1.2 s by default; add `--wait-for "main"`, try `--fit`, or use browse first |
 | `net::ERR_...` / DNS | URL or network issue | Verify the URL in a normal browser |
 | `403` / CAPTCHA | Bot protection | Use browse `--remote`; do not build evasion |
 | `ModuleNotFoundError: crawl4ai` | Wrong interpreter | Use `~/.pro-webber/venv/bin/python`, not system `python3` |
 | `--fit` warning | API renamed between versions | Script falls back to raw Markdown; upgrade or drop `--fit` |
 | Cache returns stale page | Cache enabled | Add `--no-cache` or set `CacheMode.BYPASS` |
+| `table crawled_data has no column named etag` | DB deleted but `~/.crawl4ai/version.txt` still says current, so migrations skip | `rm ~/.crawl4ai/crawl4ai.db ~/.crawl4ai/version.txt`; rerun the crawl |
 | Disk full during setup | Chromium + Patchright ~1.5 GB | Free space; `playwright uninstall` old browsers |
 
 ## Browse CLI

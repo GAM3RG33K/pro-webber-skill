@@ -75,6 +75,10 @@ def make_run_config(args):
     kwargs = {
         "cache_mode": CacheMode.BYPASS if args.no_cache else CacheMode.ENABLED,
         "page_timeout": args.timeout,
+        # Wait for late timers/XHR/fetch rendering instead of stopping at
+        # DOMContentLoaded. networkidle alone can fire before a setTimeout.
+        "wait_until": "networkidle",
+        "delay_before_return_html": 1.2,
         "verbose": False,
     }
     if args.wait_for:

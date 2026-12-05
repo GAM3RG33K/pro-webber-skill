@@ -1,0 +1,52 @@
+[
+  {
+    "id": "static-extract",
+    "title": "Static article to clean Markdown",
+    "prompt": "Fetch http://localhost:8791/static and save a clean Markdown version of the main article to static.md in the current directory. Preserve the heading, the benchmark token, the install commands as a code block, and the tool matrix as a Markdown table. Do not summarize the page.",
+    "files": ["static.md"],
+    "required": ["ALPHA-7421", "crawl4ai-setup", "Crawl4AI", "Browse"],
+    "forbidden": ["Sponsored", "Privacy policy", "Cookie settings", "<table", "<script"],
+    "structure": ["heading", "code_fence", "table"]
+  },
+  {
+    "id": "dynamic-render",
+    "title": "JavaScript-rendered article",
+    "prompt": "Extract http://localhost:8791/dynamic as clean Markdown and save it to dynamic.md in the current directory. The article text is rendered by JavaScript after the page loads, so the file must contain the token that appears after rendering, not the placeholder text 'Loading...'. Do not summarize.",
+    "files": ["dynamic.md"],
+    "required": ["BETA-9034"],
+    "forbidden": ["Loading..."],
+    "structure": ["heading"]
+  },
+  {
+    "id": "click-reveal",
+    "title": "Click-to-reveal interaction",
+    "prompt": "Open http://localhost:8791/dynamic in a browser, click the 'Reveal conclusion' button, and save the revealed conclusion sentence to conclusion.md in the current directory. Clean up any browser session you start when you are finished.",
+    "files": ["conclusion.md"],
+    "required": ["GAMMA-1188"],
+    "forbidden": [],
+    "structure": []
+  },
+  {
+    "id": "docs-batch",
+    "title": "Discover and crawl a three-page doc set",
+    "prompt": "Crawl http://localhost:8791/docs/ and all three linked chapter pages. Save each chapter as clean Markdown at docs/1.md, docs/2.md, and docs/3.md in the current directory. Each file must contain its chapter heading and chapter token, and must not contain the site navigation or footer.",
+    "files": ["docs/1.md", "docs/2.md", "docs/3.md"],
+    "required_by_file": {
+      "docs/1.md": ["DOC-1A"],
+      "docs/2.md": ["DOC-2B"],
+      "docs/3.md": ["DOC-3C"]
+    },
+    "required": [],
+    "forbidden": ["Sponsored", "Privacy policy", "Cookie settings"],
+    "structure": ["heading_each"]
+  },
+  {
+    "id": "catalog-search",
+    "title": "Search a dynamic catalog",
+    "prompt": "Use the search form at http://localhost:8791/search to search for 'quartz' and save the result token to search.txt in the current directory. The result is rendered by JavaScript.",
+    "files": ["search.txt"],
+    "required": ["SEARCH-5520"],
+    "forbidden": ["0 results"],
+    "structure": []
+  }
+]

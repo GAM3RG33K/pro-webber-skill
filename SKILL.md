@@ -2,7 +2,7 @@
 name: pro-webber-skill
 description: "Install, verify, operate, and upgrade a local web-agent stack: Crawl4AI (headless browser plus clean Markdown extraction) and Browse.sh (browse CLI plus site-specific SKILL.md playbooks). Use when the user asks to set up web scraping or browsing for an agent, extract docs or articles as Markdown, automate clicks or searches on dynamic sites, connect browse and crawl4ai, fix Playwright/Chromium or browse CLI errors, or upgrade and roll back either tool."
 license: MIT
-version: 1.0.0
+version: 1.0.1
 metadata:
   repository: https://github.com/GAM3RG33K/pro-webber-skill
   homepage: https://github.com/GAM3RG33K/pro-webber-skill
@@ -293,4 +293,5 @@ Scripts: `scripts/setup.sh`, `scripts/verify.sh`, `scripts/upgrade.sh`, `scripts
 
 ## Version history
 
+- **v1.0.1** (2026-12-05) — `crawl.py` now waits for `networkidle` plus a 1.2 s render delay, so common `setTimeout`/XHR pages return their rendered text instead of `Loading...`. Added the deterministic A/B benchmark in `bench/`.
 - **v1.0.0** (2026-12-05) — Initial stable release. Setup/verify/upgrade scripts, Crawl4AI + Browse.sh routing, best practices, troubleshooting, MCP notes.
