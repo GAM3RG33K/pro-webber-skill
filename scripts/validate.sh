@@ -53,8 +53,20 @@ for script in scripts/*.sh; do
 done
 
 if command -v python3 >/dev/null 2>&1; then
-  if python3 -m py_compile scripts/crawl.py; then pass "python compile crawl.py"; else fail "python compile crawl.py"; fi
+  for script in scripts/*.py; do
+    if python3 -m py_compile "$script"; then pass "python compile $script"; else fail "python compile $script"; fi
+  done
   rm -rf scripts/__pycache__
+
+  if python3 scripts/search.py --help >/dev/null 2>&1; then
+    pass "search.py --help"
+  else
+    fail "search.py --help"
+  fi
+
+  code=0
+  env -u TAVILY_API_KEY -u EXA_API_KEY python3 scripts/search.py --check >/dev/null 2>&1 || code=$?
+  if [ "$code" -eq 2 ]; then pass "search.py no-key fallback"; else fail "search.py --check should exit 2 without keys (got $code)"; fi
 else
   fail "python3 not found"
 fi

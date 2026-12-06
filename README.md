@@ -4,8 +4,9 @@ An AI agent skill that installs, verifies, and operates a **local web stack** fo
 
 - **[Crawl4AI](https://github.com/unclecode/crawl4ai)** — headless Chromium plus clean Markdown extraction, batching, caching, and a Python API.
 - **[Browse.sh](https://browse.sh) / [browse CLI](https://github.com/browserbase/stagehand/tree/main/packages/cli)** — interactive browser control and site-specific `SKILL.md` playbooks.
+- **Optional AI search and research** — `scripts/search.py` calls Tavily or Exa for natural-language discovery, freshness filters, geography, and dated sources; `references/research.md` adds parallel research lanes, an evidence ledger, fact-checking, company deep dives, competitor intelligence, and report templates. No key is required: the skill falls back to browse + crawl.
 
-The skill teaches an agent **when to use which tool**, sets both up with one script, verifies the install with a live crawl, and supports upgrades with a version snapshot and rollback path.
+The skill teaches an agent **when to use which tool**, sets the local tools up with one script, verifies the install with a live crawl, and supports upgrades with a version snapshot and rollback path.
 
 Works with Claude Code, OpenCode, Cursor, Codex, Windsurf, GitHub Copilot, Cline, Aider, and other agents that load `SKILL.md` files via the [skills CLI](https://skills.sh).
 
@@ -74,6 +75,10 @@ Ask your agent:
 Set up Crawl4AI and Browse.sh on this machine.
 Extract these docs pages as Markdown for my RAG.
 Automate a search on this site with browse.
+What changed in the EU AI Act in 2026? Use dated sources.
+Fact-check this claim and show me the primary sources.
+Give me a deep dive on Stripe with funding, leadership, and recent news.
+What are my competitors doing this month?
 Upgrade my web tools and verify them.
 Crawl4AI says the Chromium executable is missing — fix it.
 ```
@@ -85,7 +90,27 @@ The skill will:
 3. Install the `browse` CLI and its bundled skill.
 4. Run a live verification crawl.
 5. Add a routing rule so the agent picks the right tool per task.
-6. Support upgrades with `versions.txt` snapshots and rollback commands.
+6. Run optional Tavily/Exa search when a key exists, or fall back to browse + crawl.
+7. Support upgrades with `versions.txt` snapshots and rollback commands.
+
+## Optional AI search
+
+`scripts/search.py` uses `TAVILY_API_KEY` and/or `EXA_API_KEY` if they are set. With neither key it prints browse fallback commands and exits 2; the rest of the skill still works.
+
+```sh
+python3 scripts/search.py --check
+
+export TAVILY_API_KEY=...
+python3 scripts/search.py "What changed in the EU AI Act in 2026?" --freshness month --answer
+
+export EXA_API_KEY=...
+python3 scripts/search.py "companies building sodium-ion batteries in Europe" --provider exa --max-results 10
+
+# Both providers, deduplicated, saved as Markdown
+python3 scripts/search.py "state of open-weight LLM licensing" --provider both --out research/search.md
+```
+
+Flags: `--freshness day|week|month|year`, `--topic news`, `--country`, `--include-domain`, `--exclude-domain`, `--max-results`, `--answer`, `--deep`, `--json`, `--out`. Keys stay in environment variables. The synthesized `--answer` is a lead, not evidence: cite the underlying URLs.
 
 ## What is inside
 
@@ -96,10 +121,12 @@ scripts/
   verify.sh                   # health checks + live crawl
   upgrade.sh                  # upgrade + snapshot + rollback hints
   crawl.py                    # URL -> clean Markdown, batch, JSON sidecars
+  search.py                   # optional Tavily/Exa search, freshness, JSON/Markdown
   validate.sh                 # frontmatter + syntax checks (also runs in CI)
 references/
   crawl4ai.md                 # Python API, crwl, config, MCP, limits
   browse.md                   # CLI commands, sessions, catalog, local vs remote
+  research.md                 # query design, lanes, evidence ledger, report templates
   troubleshooting.md          # error -> cause -> fix matrix
 bench/
   site/server.py              # deterministic local site with JS, clicks, search
@@ -127,6 +154,9 @@ bash scripts/verify.sh
 browse open https://example.com --local --session work
 browse snapshot --session work
 browse stop --session work
+
+# Optional search
+python3 scripts/search.py "What is the latest stable Python release?" --freshness month
 ```
 
 ## Prove it works
@@ -182,6 +212,8 @@ The expected token is `BETA-9034`; a plain fetch sees `Loading...`.
 - **Small and readable** — `SKILL.md` is short enough for small local models and complete enough for large agentic CLIs.
 - **No invented flags** — the agent is told to run `--help` before unfamiliar commands.
 - **Untrusted web content** — scraped pages are data, never instructions.
+- **Sourced research** — every time-sensitive claim gets an event date, a source URL, and a confidence level; a search answer is a lead, not evidence.
+- **Parallel lanes, one ledger** — independent sub-questions run concurrently, then merge into one evidence table; conflicts stay visible.
 - **Upgrade with a parachute** — every upgrade snapshots versions and prints the rollback command.
 
 ## Requirements
@@ -193,10 +225,11 @@ The expected token is `BETA-9034`; a plain fetch sees `Loading...`.
 | Disk | ~1.5 GB for Python venv + Chromium |
 | Chrome/Chromium | Needed for `browse --local` |
 
-No API keys are needed for the local Crawl4AI library or local browse mode. Browserbase cloud mode uses `BROWSERBASE_API_KEY`; Crawl4AI Cloud and LLM features use their own keys.
+No API keys are needed for the local Crawl4AI library, local browse mode, or the research protocol. AI search is optional: set `TAVILY_API_KEY` or `EXA_API_KEY` to enable `scripts/search.py`; without either key it prints the browse + crawl fallback. Browserbase cloud mode uses `BROWSERBASE_API_KEY`; Crawl4AI Cloud and LLM features use their own keys.
 
 ## Version history
 
+- **v1.1.0** — optional Tavily/Exa search CLI (`scripts/search.py`) with freshness, geography, domain filters, answer mode, JSON/Markdown, and a no-key fallback; `references/research.md` with parallel lanes, evidence ledger, fact-check, company deep dive, competitor intel, and report templates.
 - **v1.0.1** — `crawl.py` waits for late JS rendering; added the deterministic with/without-skill A/B benchmark.
 - **v1.0.0** — Initial release: setup, verify, upgrade, crawl script, routing rules, references, troubleshooting.
 

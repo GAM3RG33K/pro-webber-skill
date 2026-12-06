@@ -1,6 +1,6 @@
 # Troubleshooting matrix
 
-Run `bash scripts/verify.sh` first; it checks both tools and does a live crawl.
+Run `bash scripts/verify.sh` first; it checks the local tools and does a live crawl. Run `python3 scripts/search.py --check` to inspect the optional search providers.
 
 ## Install-time
 
@@ -47,6 +47,21 @@ Run `bash scripts/verify.sh` first; it checks both tools and does a live crawl.
 | New skill not available | Loaded at session start | Start a new agent session |
 | Port/daemon stuck | Stale process | `browse stop --force`, retry once |
 
+## Search providers (Tavily / Exa)
+
+| Error | Cause | Fix |
+|---|---|---|
+| `search.py` exits 2 with `no_search_provider` | Neither `TAVILY_API_KEY` nor `EXA_API_KEY` is set | Run the printed browse fallback, or export a key |
+| `--provider tavily` exits 2 | Tavily key missing while Exa is present | Export `TAVILY_API_KEY`, use `--provider auto`, or use Exa |
+| `HTTP 401` / `HTTP 403` | Invalid, expired, or revoked key | Replace the env var; do not retry unchanged |
+| `HTTP 429` | Rate limit or plan quota | Wait, retry once, lower `--max-results`, reduce parallel lanes |
+| `HTTP 400` with `country` | Provider rejects the country for that topic | Drop `--country` or use `--topic general` |
+| Exa answer endpoint fails | `/answer` unavailable on the plan | Search results still return; synthesize from the pages |
+| Results are all derivative | The query is too broad or SEO-heavy | Add `--include-domain` for primary sources or search `site:<domain>` |
+| No results after `--freshness` | Window too narrow | Widen the window or drop the flag |
+| Scores look incomparable | Tavily and Exa score differently | Do not rank across providers; dedupe by URL and read the sources |
+| Key appears in a report or log | Secret was inlined on a command line | Move it to the environment and rotate the key |
+
 ## Integration
 
 | Symptom | Fix |
@@ -56,6 +71,8 @@ Run `bash scripts/verify.sh` first; it checks both tools and does a live crawl.
 | Agent pastes raw HTML | Require Markdown output; store files, not context |
 | Duplicate work | Cache Markdown by URL + date; check `crawl-output/` before recrawling |
 | Inconsistent results | Pin versions in `~/.pro-webber/versions.txt`; record URL, timestamp, and hash |
+| Agent states undated live facts | Require an event date + source URL per claim; a search answer summary is not evidence |
+| Agent stops because no search key | Follow the fallback printed by `search.py`; AI search is optional |
 | Secrets leaked | Move keys to env vars; rotate the exposed key immediately |
 
 ## Upgrade
